@@ -1,0 +1,26 @@
+# What the cat feeding calculator ships where. Read by the deploy engine in CodeHavenX/MonoRepo
+# (scripts/deploy/, format in its README); MonoRepo's deploy-staging.yml runs it after every main build.
+schema = 1
+
+[artifacts.frontend]
+kind = "docker-image"
+image = "monorepo/catfeeder-frontend"
+
+[releases.web]
+artifacts = ["frontend"]
+
+# The cat feeding calculator has a single instance, so its staging channel is the live one.
+# docker-compose.yml pulls :staging, which the engine moves to each new build and then redeploys.
+[releases.web.channels.staging]
+provider = "coolify"
+trigger = "on-build"
+registry = "homelab"
+post_deploy = [
+  { http = "https://frontend-fcfjpwtyj2iuaw7qewavfpjg.apps-x64-01.xupulab.com/health", expect = 200, timeout_s = 300 },
+]
+# The build the image is actually running, read by MonoRepo's `deploy.py status`.
+version_urls = { frontend = "https://frontend-fcfjpwtyj2iuaw7qewavfpjg.apps-x64-01.xupulab.com/version.json" }
+
+[releases.web.channels.staging.coolify]
+instance = "local"
+resource_uuids = ["fcfjpwtyj2iuaw7qewavfpjg"]
