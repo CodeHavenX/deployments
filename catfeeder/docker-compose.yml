@@ -1,0 +1,27 @@
+# Cat feeding calculator: a static page served by nginx (MonoRepo catfeeder/README.md). The image is
+# pushed to the homelab registry by MonoRepo's buildRelease-main.yml, and the deploy engine moves
+# :staging to each new build (catfeeder/deploy.toml). Set HOMELAB_REGISTRY_HOST if it's not reachable
+# at the default registry.xupulab.com.
+#
+# No settings or secrets: everything a viewer enters is kept in their own browser, so a redeploy
+# loses nothing.
+services:
+  frontend:
+    image: '${HOMELAB_REGISTRY_HOST:-registry.xupulab.com}/monorepo/catfeeder-frontend:staging'
+    restart: unless-stopped
+    pull_policy: always
+    environment:
+      - SERVICE_FQDN_FRONTEND_80
+    healthcheck:
+      # nginx:alpine has no curl, but busybox wget is available.
+      test:
+        - CMD
+        - wget
+        - --no-verbose
+        - --tries=1
+        - --spider
+        - http://127.0.0.1/health
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
