@@ -25,7 +25,7 @@ trigger = "on-build"
 registry = "homelab"
 # Schema first, so the new backend never starts against an old schema.
 pre_deploy = [
-  { run = "edifikana/scripts/deploy_stage_db.sh", env = { PROJECT_ID = "secret:EDIFIKANA_PROJECT_ID", SUPABASE_DB_PASSWORD = "secret:EDIFIKANA_SUPABASE_DB_PASSWORD", SUPABASE_ACCESS_TOKEN = "secret:EDIFIKANA_SUPABASE_ACCESS_TOKEN" } },
+  { run = "edifikana/scripts/deploy_stage_db.sh", env = { PROJECT_ID = "secret:EDIFIKANA_PROJECT_ID", SUPABASE_DB_PASSWORD = "secret:EDIFIKANA_SUPABASE_DB_PASSWORD", SUPABASE_ACCESS_TOKEN = "secret:EDIFIKANA_SUPABASE_ACCESS_TOKEN", EDIFIKANA_WEBAPP_URL = "secret:EDIFIKANA_WEBAPP_URL" } },
 ]
 post_deploy = [
   { http = "https://backend-2xmxngiftaqh6vqcruzf9enl.apps-x64-01.xupulab.com/health", expect = 200, timeout_s = 300 },
